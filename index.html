@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="https://fonts.loli.net/css2?family=Noto+Serif+SC:wght@400;500&family=LXGW+WenKai&family=ZCOOL+XiaoWei&family=Noto+Sans+SC:wght@400;500&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500&family=LXGW+WenKai&family=ZCOOL+XiaoWei&family=Noto+Sans+SC:wght@400;500&display=swap">
   <link rel="stylesheet" href="style.css?v=20261130fix">
+  <link rel="stylesheet" href="ai.css?v=20261201fix2">
 </head>
 <body>
   <div class="paper-grain" aria-hidden="true"></div>
@@ -134,16 +135,15 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js?v=20261130fix"></script>
-  <script src="script.js?v=20261130fix"></script>
+  <script src="script.js?v=20261201fix2"></script>
   <script src="account.js?v=20261130fix"></script>
-</body>
-</html>
+
 
 <!-- AI悬浮助手 -->
 <button id="ai-avatar" aria-label="打开诗文助手">
-  <img src="images/assistant.PNG"
+  <img src="images/assistant.PNG?v=2"
        alt="诗文助手"
-       onerror="this.hidden=true">
+       >
   <span>诗文助手</span>
 </button>
 
@@ -154,6 +154,7 @@
     <button id="ai-close">×</button>
   </div>
 
+  <div id="ai-context" aria-live="polite"></div>
   <div id="ai-messages">
     <div class="ai-bubble assistant">
       一卷诗书，半盏清茶。
@@ -182,5 +183,7 @@
 
 </section>
 
-<link rel="stylesheet" href="ai.css">
-<script src="ai.js"></script>
+
+<script src="ai.js?v=20261201fix2"></script>
+</body>
+</html>

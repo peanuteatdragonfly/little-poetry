@@ -1,112 +1,44 @@
-
 (() => {
-  const avatar = document.getElementById("ai-avatar");
-  const panel = document.getElementById("ai-panel");
-  const close = document.getElementById("ai-close");
-  const input = document.getElementById("ai-input");
-  const send = document.getElementById("ai-send");
-  const messageBox = document.getElementById("ai-messages");
-
-  let chatHistory = [];
-  let busy = false;
-
-  avatar.onclick = () => {
-    panel.hidden = !panel.hidden;
-  };
-
-  close.onclick = () => {
-    panel.hidden = true;
-  };
-
-  function addMessage(text, role) {
-    const div = document.createElement("div");
-    div.className = "ai-bubble " + role;
-    div.textContent = text;
-    messageBox.appendChild(div);
-    messageBox.scrollTop = messageBox.scrollHeight;
-    return div;
+  const $ = id => document.getElementById(id);
+  const avatar=$('ai-avatar'), panel=$('ai-panel'), input=$('ai-input'), send=$('ai-send'), box=$('ai-messages');
+  let history=[], busy=false, owner=null, lastPoem=null;
+  const current=()=>window.poetryAppBridge?.getCurrentPoem();
+  const normalize=s=>String(s||'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+  function retrieve(question, collection) {
+    const q=normalize(question), grams=new Set([...q].slice(0,300).map((_,i)=>q.slice(i,i+2)).filter(x=>x.length===2));
+    return collection.map(p=>{
+      const title=normalize(p.title), author=normalize(p.author), cat=normalize(p.category), text=normalize(p.text);
+      let score=(title.length>1&&q.includes(title)?30:0)+(author.length>1&&q.includes(author)?12:0)+(cat.length>1&&q.includes(cat)?8:0);
+      for(const g of grams) score+=(title.includes(g)?3:0)+(cat.includes(g)?2:0)+(text.includes(g)?1:0);
+      return {p,score};
+    }).filter(x=>x.score>=2).sort((a,b)=>b.score-a.score).slice(0,4).map(x=>x.p);
   }
-
-  async function sendMessage(question) {
-    question = question.trim();
-
-    if (!question || busy) return;
-
-    busy = true;
-    send.disabled = true;
-
-    addMessage(question, "user");
-    input.value = "";
-
-    const loading = addMessage(
-      "正在翻阅诗卷……",
-      "assistant"
-    );
-
-    const messages = [
-      ...chatHistory.slice(-10),
-      { role: "user", content: question }
-    ];
-
+  const pack=p=>({id:p.id,title:p.title,author:p.author,source:p.source,category:p.category,text:String(p.text||'').slice(0,2500)});
+  function context(){const p=current(); $('ai-context').textContent=p?`当前伴读：《${p.title}》`:'尚未选择作品 · 可直接提问或检索馆藏';}
+  avatar.onclick=()=>{panel.hidden=!panel.hidden;context();}; $('ai-close').onclick=()=>panel.hidden=true;
+  document.addEventListener('click',()=>{if(!panel.hidden)context();});
+  function add(text,role){const el=document.createElement('div');el.className='ai-bubble '+role;el.textContent=text;box.append(el);box.scrollTop=box.scrollHeight;return el;}
+  async function ask(question){
+    question=String(question||'').trim(); if(!question||busy)return;
+    busy=true;send.disabled=true;input.value='';
+    const client=window.poetryAIClient; let pending;
     try {
-      if (!window.poetryAIClient) {
-        throw new Error("尚未连接账户系统");
-      }
-
-      const { data, error } =
-        await window.poetryAIClient.functions.invoke(
-          "POETRY-AI",
-          {
-            body: {
-              messages: messages,
-              poem: window.currentPoemForAI || ""
-            }
-          }
-        );
-
-      if (error || !data?.reply) {
-        throw new Error("调用失败");
-      }
-
-      loading.textContent = data.reply;
-
-      chatHistory = [
-        ...messages,
-        {
-          role: "assistant",
-          content: data.reply
-        }
-      ].slice(-12);
-
-    } catch (error) {
-      loading.textContent =
-        "暂时无法回答，请检查登录状态与AI服务配置。";
-      console.error(error);
-    } finally {
-      busy = false;
-      send.disabled = false;
-      messageBox.scrollTop = messageBox.scrollHeight;
-    }
+      if(!client)throw Error('账户系统未初始化，请刷新网页');
+      const {data:{session},error:authError}=await client.auth.getSession();
+      if(authError||!session)throw Error('请先登录诗词拾光账户');
+      if(owner!==session.user.id){history=[];box.replaceChildren();owner=session.user.id;}
+      const poem=current(); if(lastPoem!==poem?.id){history=[];lastPoem=poem?.id;}
+      add(question,'user');pending=add('正在翻阅诗卷……','assistant');
+      const matches=retrieve(question,window.poetryAppBridge?.getPoems()||[]).filter(p=>p.id!==poem?.id);
+      const messages=[...history.slice(-8),{role:'user',content:question.slice(0,1000)}];
+      const {data,error}=await client.functions.invoke('POETRY-AI',{body:{messages,poem:poem?pack(poem):null,references:matches.map(pack)}});
+      if(error){let detail='';try{const r=error.context;if(r?.json){const j=await r.json();detail=`HTTP ${r.status}: ${j.error||error.message}`;}}catch{}throw Error(detail||error.message||'网络请求失败，请检查函数名称、部署与 CORS');}
+      if(!data?.reply)throw Error(data?.error||'AI 返回空内容');
+      pending.textContent=data.reply;history=[...messages,{role:'assistant',content:data.reply.slice(0,4000)}].slice(-10);
+      if(matches.length){const refs=document.createElement('div');refs.className='ai-sources';refs.textContent='本次检索馆藏：'+matches.map(p=>`《${p.title}》`).join('、');box.append(refs);}
+    }catch(e){(pending||add('','assistant')).textContent='暂时无法回答：'+e.message;console.error('诗文助手：',e.message);}
+    finally{busy=false;send.disabled=false;box.scrollTop=box.scrollHeight;}
   }
-
-  send.onclick = () => {
-    sendMessage(input.value);
-  };
-
-  input.addEventListener("keydown", event => {
-    if (event.key === "Enter" &&
-        !event.shiftKey &&
-        !event.isComposing) {
-      event.preventDefault();
-      sendMessage(input.value);
-    }
-  });
-
-  document.querySelectorAll(
-    ".ai-shortcuts button"
-  ).forEach(button => {
-    button.onclick = () => {
-      sendMessage(button.dataset.question);
-    };
-  });
+  send.onclick=()=>ask(input.value);input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();ask(input.value);}});
+  document.querySelectorAll('.ai-shortcuts button').forEach(b=>b.onclick=()=>ask(b.dataset.question));
 })();

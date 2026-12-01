@@ -1,0 +1,7 @@
+1. 将本压缩包内网站文件覆盖到原仓库根目录（保留原仓库 .git，不上传本地密钥）。
+2. 在 Supabase Edge Functions 创建或确认 slug 为 POETRY-AI（全大写），不要使用显示名称代替实际 endpoint。将单独提供的 poetry-ai-backend.ts 完整粘贴到函数编辑器并部署。
+3. Secrets 中确认 DEEPSEEK_API_KEY。默认模型 deepseek-chat；若平台已不支持此模型，请在 Secrets 中设置 DEEPSEEK_MODEL 为账户当前支持的模型 ID。
+4. 若网关 JWT 验证与新密钥不兼容，可在确认部署的是本代码后关闭旧式 Verify JWT 网关选项；本函数仍通过 auth.getUser 验证用户身份，不能删除这段验证。
+5. 登录网站后发送你好。Network 中 OPTIONS 应为 204，POST 应为 200；若失败，聊天框会显示更具体错误。
+6. RAG 为前端关键词检索（非向量检索），每次最多四篇匹配作品，连同当前作品送给模型。资料为现有馆藏，未逐篇校勘。
+7. 尚未加入服务端每日配额或全站预算控制，公开使用前务必增加限额。不要公开 API key。后台未在线部署或联调。

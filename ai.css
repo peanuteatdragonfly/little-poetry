@@ -145,18 +145,11 @@
   }
 }
 
-/* 调整人物与文字间距 */
-#ai-avatar img {
-    margin-bottom: -25px;
-}
 
-/* 文字白色描边 */
-#ai-avatar span {
-    position: relative;
-    font-weight: bold;
-    text-shadow:
-        -2px -2px 0 white,
-         2px -2px 0 white,
-        -2px  2px 0 white,
-         2px  2px 0 white;
-}
+#ai-avatar { display:block; padding:0; line-height:1.25; }
+#ai-avatar img { display:block; width:100%; height:auto; margin:0 auto -12px; }
+#ai-avatar span { display:block; position:relative; font-weight:bold; font-size:18px; text-shadow:-2px -2px white,2px -2px white,-2px 2px white,2px 2px white; }
+#ai-panel { bottom: 20px; right: 210px; max-width:calc(100vw - 24px); }
+#ai-context { padding:6px 12px; font-size:12px; color:#53685d; border-bottom:1px solid #ddd; }
+.ai-sources { font-size:12px; padding:6px; }
+@media(max-width:600px) { #ai-avatar { bottom: max(12px, env(safe-area-inset-bottom)); } #ai-avatar span { font-size:14px; } #ai-avatar img { margin-bottom:-8px; } #ai-panel { right:10px; bottom:max(12px, env(safe-area-inset-bottom)); height: min(520px, 75dvh); max-height:85dvh; } }
