@@ -8635,7 +8635,38 @@ function poemCard(poem){return `<article class="poem-item" data-id="${poem.id}" 
 function bindPoemCards(root){root.querySelectorAll(".poem-item").forEach(item=>{const open=()=>selectPoem(item.dataset.id,true);item.addEventListener("click",open);item.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}})})}
 function dailyPoem(){const day=Math.floor(new Date(today.getFullYear(),today.getMonth(),today.getDate()).getTime()/86400000);return poems[day%poems.length]}
 function renderDaily(){const p=dailyPoem();$("dailyContent").innerHTML=`<h2>${escapeHTML(p.text)}</h2><p class="author">—— ${escapeHTML(p.author)} · ${escapeHTML(p.title)}</p><p class="daily-intro">${escapeHTML(p.appreciation.slice(0,68))}……</p>`;$ ("dailyDetailBtn").onclick=()=>selectPoem(p.id,true)}
-function selectPoem(id,scroll=false){currentPoem=getPoem(id);if(!currentPoem)return;addHistory(currentPoem.id);renderReadingCard();renderDetail();updateFavoriteButton();if(activePage!=="home"){activePage="home";updateNavigation();renderPageList()}if(scroll){$("reading").scrollIntoView({behavior:"smooth",block:"center"})}}
+function selectPoem(id, scroll = false) {
+    currentPoem = getPoem(id);
+    if (!currentPoem) return;
+
+    // 将当前诗词传递给AI助手
+    window.currentPoemForAI = JSON.stringify({
+        title: currentPoem.title,
+        author: currentPoem.author,
+        text: currentPoem.text,
+        source: currentPoem.source,
+        type: currentPoem.type,
+        category: currentPoem.category
+    });
+
+    addHistory(currentPoem.id);
+    renderReadingCard();
+    renderDetail();
+    updateFavoriteButton();
+
+    if (activePage !== "home") {
+        activePage = "home";
+        updateNavigation();
+        renderPageList();
+    }
+
+    if (scroll) {
+        $("reading").scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+    }
+}
 function randomPoem(){let list=poems.filter(p=>activeCategory==="全部"||p.category===activeCategory);if(!list.length)list=poems;let pool=list.filter(p=>!currentPoem||p.id!==currentPoem.id);const p=(pool.length?pool:list)[Math.floor(Math.random()*(pool.length||list.length))];selectPoem(p.id,false)}
 function renderReadingCard(){const p=currentPoem;$("readingCard").innerHTML=`<div class="poem-content"><span class="poem-type">${escapeHTML(p.type)} · ${escapeHTML(p.category)}</span><h2>${escapeHTML(p.text)}</h2><p class="author">—— ${escapeHTML(p.author)}《${escapeHTML(p.title)}》</p><p class="poem-category">${escapeHTML(p.source)}</p></div>`;["favoriteBtn","copyBtn","cardBtn"].forEach(id=>$(id).disabled=false)}
 function updateFavoriteButton(){if(!currentPoem)return;const yes=favorites.includes(currentPoem.id);$("favoriteBtn").textContent=yes?"♥ 已收藏":"♡ 收藏"}

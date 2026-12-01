@@ -159,6 +159,7 @@
     $("profileView").addEventListener("click", e => { if (e.target.closest(".section-heading")) renderProfile(); });
     if (configReady && window.supabase?.createClient) {
       client = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+      window.poetryAIClient = client;
       const { data: { session } } = await client.auth.getSession(); if (session?.user) await refreshUser(session.user);
       client.auth.onAuthStateChange((_event, sessionNow) => { if (!sessionNow) { user = null; showSignedState(); } });
     }

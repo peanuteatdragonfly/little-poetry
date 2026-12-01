@@ -138,3 +138,49 @@
   <script src="account.js?v=20261130fix"></script>
 </body>
 </html>
+
+<!-- AI悬浮助手 -->
+<button id="ai-avatar" aria-label="打开诗文助手">
+  < img src="images/assistant.png"
+       alt="诗文助手"
+       onerror="this.hidden=true">
+  <span>诗文助手</span>
+</button>
+
+<section id="ai-panel" hidden>
+
+  <div class="ai-header">
+    <span>诗文小助手</span>
+    <button id="ai-close">×</button>
+  </div>
+
+  <div id="ai-messages">
+    <div class="ai-bubble assistant">
+      一卷诗书，半盏清茶。
+      今日，君欲读何篇？
+    </div>
+  </div>
+
+  <div class="ai-shortcuts">
+    <button data-question="请逐句赏析这首诗">
+      逐句赏析
+    </button>
+    <button data-question="请介绍这首诗的创作背景">
+      创作背景
+    </button>
+    <button data-question="请分析这首诗的意象">
+      意象分析
+    </button>
+  </div>
+
+  <div class="ai-input-area">
+    <textarea id="ai-input"
+      maxlength="1000"
+      placeholder="与我谈谈诗书……"></textarea>
+    <button id="ai-send">发送</button>
+  </div>
+
+</section>
+
+<link rel="stylesheet" href="ai.css">
+<script src="ai.js"></script>
