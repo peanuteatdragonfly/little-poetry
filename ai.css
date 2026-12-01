@@ -145,24 +145,18 @@
   }
 }
 
-#ai-avatar {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0;
-    padding: 0;
-}
-
+/* 调整人物与文字间距 */
 #ai-avatar img {
-    display: block;
     margin-bottom: -25px;
 }
 
+/* 文字白色描边 */
 #ai-avatar span {
-    font-size: 20px;
+    position: relative;
     font-weight: bold;
-    color: #53685d;
-    -webkit-text-stroke: 3px white;
-    paint-order: stroke fill;
-    text-shadow: 0 2px 4px #0002;
+    text-shadow:
+        -2px -2px 0 white,
+         2px -2px 0 white,
+        -2px  2px 0 white,
+         2px  2px 0 white;
 }
