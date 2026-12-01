@@ -2,6 +2,19 @@
   const $ = id => document.getElementById(id);
   const avatar=$('ai-avatar'), panel=$('ai-panel'), input=$('ai-input'), send=$('ai-send'), box=$('ai-messages');
   let history=[], busy=false, owner=null, lastPoem=null;
+  const portrait=avatar.querySelector('img');
+  const expressions={normal:'images/assistant.PNG?v=2',happy:'images/happy.PNG',thinking:'images/thinking.PNG',smile:'images/smile.PNG',sad:'images/sad.PNG'};
+  let expressionTimer, expressionVersion=0;
+  function changeExpression(name,duration=0){
+    clearTimeout(expressionTimer);
+    const version=++expressionVersion;
+    const path=expressions[name]||expressions.normal;
+    const probe=new Image();
+    probe.onload=()=>{if(version===expressionVersion)portrait.src=path;};
+    probe.onerror=()=>{if(version===expressionVersion)portrait.src=expressions.normal;};
+    probe.src=path;
+    if(duration)expressionTimer=setTimeout(()=>changeExpression(busy?'thinking':'normal'),duration);
+  }
   const current=()=>window.poetryAppBridge?.getCurrentPoem();
   const normalize=s=>String(s||'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
   function retrieve(question, collection) {
@@ -15,12 +28,12 @@
   }
   const pack=p=>({id:p.id,title:p.title,author:p.author,source:p.source,category:p.category,text:String(p.text||'').slice(0,2500)});
   function context(){const p=current(); $('ai-context').textContent=p?`当前伴读：《${p.title}》`:'尚未选择作品 · 可直接提问或检索馆藏';}
-  avatar.onclick=()=>{panel.hidden=!panel.hidden;context();}; $('ai-close').onclick=()=>panel.hidden=true;
+  avatar.onclick=()=>{panel.hidden=!panel.hidden;context();changeExpression(busy?'thinking':'happy',busy?0:2000);}; $('ai-close').onclick=()=>panel.hidden=true;
   document.addEventListener('click',()=>{if(!panel.hidden)context();});
   function add(text,role){const el=document.createElement('div');el.className='ai-bubble '+role;el.textContent=text;box.append(el);box.scrollTop=box.scrollHeight;return el;}
   async function ask(question){
     question=String(question||'').trim(); if(!question||busy)return;
-    busy=true;send.disabled=true;input.value='';
+    busy=true;send.disabled=true;input.value='';changeExpression('thinking');
     const client=window.poetryAIClient; let pending;
     try {
       if(!client)throw Error('账户系统未初始化，请刷新网页');
@@ -34,9 +47,9 @@
       const {data,error}=await client.functions.invoke('POPETRY-AI',{body:{messages,poem:poem?pack(poem):null,references:matches.map(pack)}});
       if(error){let detail='';try{const r=error.context;if(r?.json){const j=await r.json();detail=`HTTP ${r.status}: ${j.error||error.message}`;}}catch{}throw Error(detail||error.message||'网络请求失败，请检查函数名称、部署与 CORS');}
       if(!data?.reply)throw Error(data?.error||'AI 返回空内容');
-      pending.textContent=data.reply;history=[...messages,{role:'assistant',content:data.reply.slice(0,4000)}].slice(-10);
+      changeExpression('smile',3000);pending.textContent=data.reply;history=[...messages,{role:'assistant',content:data.reply.slice(0,4000)}].slice(-10);
       if(matches.length){const refs=document.createElement('div');refs.className='ai-sources';refs.textContent='本次检索馆藏：'+matches.map(p=>`《${p.title}》`).join('、');box.append(refs);}
-    }catch(e){(pending||add('','assistant')).textContent='暂时无法回答：'+e.message;console.error('诗文助手：',e.message);}
+    }catch(e){changeExpression('sad',3000);(pending||add('','assistant')).textContent='暂时无法回答：'+e.message;console.error('诗文助手：',e.message);}
     finally{busy=false;send.disabled=false;box.scrollTop=box.scrollHeight;}
   }
   send.onclick=()=>ask(input.value);input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();ask(input.value);}});
