@@ -31,7 +31,7 @@
       add(question,'user');pending=add('正在翻阅诗卷……','assistant');
       const matches=retrieve(question,window.poetryAppBridge?.getPoems()||[]).filter(p=>p.id!==poem?.id);
       const messages=[...history.slice(-8),{role:'user',content:question.slice(0,1000)}];
-      const {data,error}=await client.functions.invoke('POETRY-AI',{body:{messages,poem:poem?pack(poem):null,references:matches.map(pack)}});
+      const {data,error}=await client.functions.invoke('POPETRY-AI',{body:{messages,poem:poem?pack(poem):null,references:matches.map(pack)}});
       if(error){let detail='';try{const r=error.context;if(r?.json){const j=await r.json();detail=`HTTP ${r.status}: ${j.error||error.message}`;}}catch{}throw Error(detail||error.message||'网络请求失败，请检查函数名称、部署与 CORS');}
       if(!data?.reply)throw Error(data?.error||'AI 返回空内容');
       pending.textContent=data.reply;history=[...messages,{role:'assistant',content:data.reply.slice(0,4000)}].slice(-10);
