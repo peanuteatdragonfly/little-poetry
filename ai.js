@@ -55,7 +55,7 @@
 
       const { data, error } =
         await window.poetryAIClient.functions.invoke(
-          "poetry-ai",
+          "POETRY-AI",
           {
             body: {
               messages: messages,
