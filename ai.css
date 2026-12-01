@@ -3,7 +3,7 @@
   position: fixed;
   right: 18px;
   bottom: 20px;
-  width: 100px;
+  width: 180px;
   z-index: 9998;
   background: transparent;
   border: none;
@@ -139,7 +139,7 @@
   }
 
   #ai-avatar {
-    width: 75px;
+    width: 120px;
     right: 10px;
     bottom: 12px;
   }
