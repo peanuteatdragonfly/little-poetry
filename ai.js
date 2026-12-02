@@ -3,16 +3,26 @@
   const avatar=$('ai-avatar'), panel=$('ai-panel'), input=$('ai-input'), send=$('ai-send'), box=$('ai-messages');
   let history=[], busy=false, owner=null, lastPoem=null;
   const portrait=avatar.querySelector('img');
-  const expressions={normal:'images/assistant.PNG?v=2',happy:'images/happy.PNG',thinking:'images/thinking.PNG',smile:'images/smile.PNG',sad:'images/sad.PNG'};
+  const expressions={normal:'images/assistant.PNG?v=3',happy:'images/happy.PNG?v=3',thinking:'images/thinking.PNG?v=3',smile:'images/smile.PNG?v=3',sad:'images/sad.PNG?v=3'};
+  const preloaded = new Map();
+  for (const [name,path] of Object.entries(expressions)) {
+    const img = new Image();
+    const ready = new Promise(resolve => {
+      img.onload = () => resolve(true);
+      img.onerror = () => resolve(false);
+    });
+    preloaded.set(name,{img,ready});
+    img.src = path;
+  }
   let expressionTimer, expressionVersion=0;
-  function changeExpression(name,duration=0){
+  async function changeExpression(name,duration=0){
     clearTimeout(expressionTimer);
     const version=++expressionVersion;
-    const path=expressions[name]||expressions.normal;
-    const probe=new Image();
-    probe.onload=()=>{if(version===expressionVersion)portrait.src=path;};
-    probe.onerror=()=>{if(version===expressionVersion)portrait.src=expressions.normal;};
-    probe.src=path;
+    const entry=preloaded.get(name)||preloaded.get('normal');
+    const ok=await entry.ready;
+    if(version!==expressionVersion)return;
+    if(ok)portrait.src=entry.img.src;
+    else portrait.src=expressions.normal;
     if(duration)expressionTimer=setTimeout(()=>changeExpression(busy?'thinking':'normal'),duration);
   }
   const current=()=>window.poetryAppBridge?.getCurrentPoem();

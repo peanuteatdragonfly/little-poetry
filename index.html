@@ -13,7 +13,12 @@
   <link rel="stylesheet" href="https://fonts.loli.net/css2?family=Noto+Serif+SC:wght@400;500&family=LXGW+WenKai&family=ZCOOL+XiaoWei&family=Noto+Sans+SC:wght@400;500&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500&family=LXGW+WenKai&family=ZCOOL+XiaoWei&family=Noto+Sans+SC:wght@400;500&display=swap">
   <link rel="stylesheet" href="style.css?v=20261130fix">
-  <link rel="stylesheet" href="ai.css?v=20261201fix2">
+  <link rel="stylesheet" href="ai.css?v=20261202portrait">
+  <link rel="preload" as="image" href="images/assistant.PNG?v=3" fetchpriority="high">
+  <link rel="preload" as="image" href="images/happy.PNG?v=3" fetchpriority="low">
+  <link rel="preload" as="image" href="images/thinking.PNG?v=3" fetchpriority="low">
+  <link rel="preload" as="image" href="images/smile.PNG?v=3" fetchpriority="low">
+  <link rel="preload" as="image" href="images/sad.PNG?v=3" fetchpriority="low">
 </head>
 <body>
   <div class="paper-grain" aria-hidden="true"></div>
@@ -141,7 +146,7 @@
 
 <!-- AI悬浮助手 -->
 <button id="ai-avatar" aria-label="打开诗文助手">
-  <img src="images/assistant.PNG?v=2"
+  <img src="images/assistant.PNG?v=3" fetchpriority="high" loading="eager" decoding="async" width="480" height="598"
        alt="诗文助手"
        >
   <span>诗文助手</span>
@@ -184,6 +189,6 @@
 </section>
 
 
-<script src="ai.js?v=20261201expressions1"></script>
+<script src="ai.js?v=20261202portrait"></script>
 </body>
 </html>
